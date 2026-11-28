@@ -147,9 +147,10 @@ pub enum Stage {
     GammaExpandSrgb,
     GammaExpandDestinationSrgb,
     GammaCompressSrgb,
+    ScalePatternFloat,
 }
 
-pub const STAGES_COUNT: usize = Stage::GammaCompressSrgb as usize + 1;
+pub const STAGES_COUNT: usize = Stage::ScalePatternFloat as usize + 1;
 
 impl PixmapRef<'_> {
     #[inline(always)]
@@ -255,6 +256,7 @@ impl MaskCtx<'_> {
 #[derive(Default)]
 pub struct Context {
     pub current_coverage: f32,
+    pub pattern_scale: f32,
     pub sampler: SamplerCtx,
     pub uniform_color: UniformColorCtx,
     pub evenly_spaced_2_stop_gradient: EvenlySpaced2StopGradientCtx,

@@ -173,8 +173,8 @@ impl<'a> Pattern<'a> {
                 4,
                 "alpha must be f32"
             );
-            p.ctx.current_coverage = self.opacity.get();
-            p.push(pipeline::Stage::Scale1Float);
+            p.ctx.pattern_scale = self.opacity.get();
+            p.push(pipeline::Stage::ScalePatternFloat);
         }
 
         if let Some(stage) = cs.expand_stage() {

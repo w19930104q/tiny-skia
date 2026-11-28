@@ -136,6 +136,7 @@ pub const STAGES: &[StageFn; super::STAGES_COUNT] = &[
     gamma_expand_srgb,
     gamma_expand_dst_srgb,
     gamma_compress_srgb,
+    scale_pattern_float,
 ];
 
 pub fn fn_ptr(f: StageFn) -> *const () {
@@ -384,6 +385,16 @@ fn lerp_u8(p: &mut Pipeline) {
 
 fn scale_1_float(p: &mut Pipeline) {
     let c = f32x8::splat(p.ctx.current_coverage);
+    p.r *= c;
+    p.g *= c;
+    p.b *= c;
+    p.a *= c;
+
+    p.next_stage();
+}
+
+fn scale_pattern_float(p: &mut Pipeline) {
+    let c = f32x8::splat(p.ctx.pattern_scale);
     p.r *= c;
     p.g *= c;
     p.b *= c;
