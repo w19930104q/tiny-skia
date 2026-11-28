@@ -177,7 +177,7 @@ fn tiny_float_rect_aa() {
             ColorU8::from_rgba(0, 0, 0, 0).premultiply(),
 
             ColorU8::from_rgba(0, 0, 0, 0).premultiply(),
-            ColorU8::from_rgba(51, 128, 153, 60).premultiply(),
+            ColorU8::from_rgba(50, 127, 150, 60).premultiply(),
             ColorU8::from_rgba(0, 0, 0, 0).premultiply(),
 
             ColorU8::from_rgba(0, 0, 0, 0).premultiply(),

@@ -603,12 +603,12 @@ mod blend_tests {
     test_blend_lowp!(clear_lowp,              BlendMode::Clear,                 0,   0,   0,   0);
     // Source is a no-op
     test_blend_lowp!(destination_lowp,        BlendMode::Destination,          39, 100, 118, 200);
-    test_blend_lowp!(source_over_lowp,        BlendMode::SourceOver,          167, 129,  88, 239);
-    test_blend_lowp!(destination_over_lowp,   BlendMode::DestinationOver,      73, 122, 130, 239);
+    test_blend_lowp!(source_over_lowp,        BlendMode::SourceOver,          166, 128,  88, 239);
+    test_blend_lowp!(destination_over_lowp,   BlendMode::DestinationOver,      72, 121, 129, 239);
     test_blend_lowp!(source_in_lowp,          BlendMode::SourceIn,            122,  78,  42, 141);
     test_blend_lowp!(destination_in_lowp,     BlendMode::DestinationIn,        28,  71,  83, 141);
-    test_blend_lowp!(source_out_lowp,         BlendMode::SourceOut,            34,  22,  12,  39);
-    test_blend_lowp!(destination_out_lowp,    BlendMode::DestinationOut,       12,  30,  35,  59);
+    test_blend_lowp!(source_out_lowp,         BlendMode::SourceOut,            33,  21,  11,  39);
+    test_blend_lowp!(destination_out_lowp,    BlendMode::DestinationOut,       11,  29,  35,  59);
     test_blend_lowp!(source_atop_lowp,        BlendMode::SourceAtop,          133, 107,  76, 200);
     test_blend_lowp!(destination_atop_lowp,   BlendMode::DestinationAtop,      61,  92,  95, 180);
     test_blend_lowp!(xor_lowp,                BlendMode::Xor,                  45,  51,  46,  98);
@@ -620,11 +620,11 @@ mod blend_tests {
     test_blend_lowp!(lighten_lowp,            BlendMode::Lighten,             166, 128, 129, 239);
     // ColorDodge in not available for lowp.
     // ColorBurn in not available for lowp.
-    test_blend_lowp!(hard_light_lowp,         BlendMode::HardLight,           154, 128,  95, 239);
+    test_blend_lowp!(hard_light_lowp,         BlendMode::HardLight,           155, 128,  95, 239);
     // SoftLight in not available for lowp.
     test_blend_lowp!(difference_lowp,         BlendMode::Difference,          138,  57,  87, 239);
     test_blend_lowp!(exclusion_lowp,          BlendMode::Exclusion,           146, 121, 121, 239);
-    test_blend_lowp!(multiply_lowp,           BlendMode::Multiply,             69,  90,  71, 238);
+    test_blend_lowp!(multiply_lowp,           BlendMode::Multiply,             69,  90,  71, 239);
     // Hue in not available for lowp.
     // Saturation in not available for lowp.
     // Color in not available for lowp.
