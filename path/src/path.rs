@@ -80,6 +80,7 @@ impl Path {
         let mut min = self.points[0];
         let mut max = self.points[0];
         let mut iter = self.segments();
+        iter.set_auto_close(true);
         let mut last_point = Point::zero();
         while let Some(segment) = iter.next() {
             let mut count = 0;
