@@ -189,6 +189,29 @@ impl PixmapMut<'_> {
         transform: Transform,
         mask: Option<&Mask>,
     ) {
+        // Convert the rect position into the transform so that the shader
+        // (pattern, gradient, etc.) is correctly offset relative to the
+        // drawn rectangle.  This matches Skia's behaviour where the CTM
+        // transforms both the geometry and the shader.
+        //
+        // The old direct-rendering fast-path only worked when the rect was
+        // at (0,0) because it ran the raster pipeline with absolute pixel
+        // coordinates and never adjusted the shader for the rect's offset.
+        if rect.x() != 0.0 || rect.y() != 0.0 || !transform.is_identity() {
+            let effective_ts = Transform::from_translate(rect.x(), rect.y())
+                .post_concat(transform);
+            let adjusted_rect = match Rect::from_ltrb(0.0, 0.0, rect.width(), rect.height()) {
+                Some(r) => r,
+                None => {
+                    log::warn!("invalid rectangle dimensions in fill_rect");
+                    return;
+                }
+            };
+            let path = PathBuilder::from_rect(adjusted_rect);
+            self.fill_path(&path, paint, FillRule::Winding, effective_ts, mask);
+            return;
+        }
+
         // TODO: we probably can use tiler for rect too
         if transform.is_identity() && !DrawTiler::required(self.width(), self.height()) {
             // TODO: ignore rects outside the pixmap
@@ -484,16 +507,15 @@ impl PixmapMut<'_> {
         // TODO: partially clipped
         // TODO: clipped out
 
-        // Translate pattern as well as bounds.
-        let patt_transform = Transform::from_translate(x as f32, y as f32);
-
+        // The pattern position is now handled by fill_rect, which converts
+        // the rectangle position into the drawing transform.
         let paint = Paint {
             shader: Pattern::new(
                 pixmap,
                 SpreadMode::Pad, // Pad, otherwise we will get weird borders overlap.
                 paint.quality,
                 paint.opacity,
-                patt_transform,
+                Transform::identity(),
             ),
             blend_mode: paint.blend_mode,
             anti_alias: false,        // Skia doesn't use it too.
