@@ -161,11 +161,34 @@ impl Path {
     /// Returns `None` when more than 1_000_000 dashes had to be produced
     /// or when the final path has an invalid bounding box.
     pub fn dash(&self, dash: &StrokeDash, resolution_scale: f32) -> Option<Path> {
-        dash_impl(self, dash, resolution_scale)
+        dash_impl(self, dash, resolution_scale, None)
+    }
+
+    /// Converts the current path into a dashed one, emitting only segments
+    /// that overlap with `[window_start, window_end]` along the contour.
+    ///
+    /// The dash phase is always computed from the start of the path, so the
+    /// window only affects visibility — not the dash rhythm. This guarantees
+    /// that the same path at different scales or across consecutive redraws
+    /// keeps the same visual starting point.
+    ///
+    /// `resolution_scale` can be obtained via
+    /// [`compute_resolution_scale`](crate::PathStroker::compute_resolution_scale).
+    ///
+    /// Returns `None` when more than 1_000_000 dashes had to be produced
+    /// or when the final path has an invalid bounding box.
+    pub fn dash_window(
+        &self,
+        dash: &StrokeDash,
+        resolution_scale: f32,
+        window_start: f32,
+        window_end: f32,
+    ) -> Option<Path> {
+        dash_impl(self, dash, resolution_scale, Some((window_start, window_end)))
     }
 }
 
-fn dash_impl(src: &Path, dash: &StrokeDash, res_scale: f32) -> Option<Path> {
+fn dash_impl(src: &Path, dash: &StrokeDash, res_scale: f32, window: Option<(f32, f32)>) -> Option<Path> {
     // We do not support the `cull_path` branch here.
     // Skia has a lot of code for cases when a path contains only a single zero-length line
     // or when a path is a rect. Not sure why.
@@ -205,12 +228,26 @@ fn dash_impl(src: &Path, dash: &StrokeDash, res_scale: f32) -> Option<Path> {
         let mut distance = 0.0;
         let mut d_len = dash.first_len;
 
+        // Unpack window bounds once per contour.
+        let (win_start, win_end) = match window {
+            Some((s, e)) => (s, e),
+            None => (f32::NEG_INFINITY, f32::INFINITY),
+        };
+
         while distance < length {
             debug_assert!(d_len >= 0.0);
             added_segment = false;
             if is_even(index) && !skip_first_segment {
-                added_segment = true;
-                contour.push_segment(distance, distance + d_len, true, &mut pb);
+                let seg_start = distance;
+                let seg_end = distance + d_len;
+
+                // Emit only when this dash-interval overlaps the requested window.
+                if seg_end > win_start && seg_start < win_end {
+                    let clamped_start = seg_start.max(win_start);
+                    let clamped_end = seg_end.min(win_end);
+                    added_segment = true;
+                    contour.push_segment(clamped_start, clamped_end, true, &mut pb);
+                }
             }
 
             distance += d_len;
@@ -231,7 +268,16 @@ fn dash_impl(src: &Path, dash: &StrokeDash, res_scale: f32) -> Option<Path> {
 
         // extend if we ended on a segment and we need to join up with the (skipped) initial segment
         if contour.is_closed && is_even(dash.first_index) && dash.first_len >= 0.0 {
-            contour.push_segment(0.0, dash.first_len, !added_segment, &mut pb);
+            let ext_start = 0.0;
+            let ext_end = dash.first_len;
+            if ext_end > win_start && ext_start < win_end {
+                contour.push_segment(
+                    ext_start.max(win_start),
+                    ext_end.min(win_end),
+                    !added_segment,
+                    &mut pb,
+                );
+            }
         }
     }
 
